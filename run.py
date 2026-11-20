@@ -8,17 +8,18 @@ import sys
 import yaml
 
 TARGETS = {
-    # target: (module, function) -- modules are added stage by stage
-    "audit": ("src.audit", "main"),
-    "features": ("src.features", "main"),
-    "baselines": ("src.baselines", "main"),
-    "models": ("src.models", "main"),
-    "intervals": ("src.intervals", "main"),
-    "analysis": ("src.analysis", "main"),
-    "final": ("src.final", "main"),
-    "report": ("src.report", "main"),
+    # target: list of modules whose main(cfg) runs in order -- modules are added stage by stage
+    "download": ["src.download"],
+    "audit": ["src.load", "src.audit"],
+    "features": ["src.weather", "src.clean", "src.features"],
+    "baselines": ["src.baselines"],
+    "models": ["src.models"],
+    "intervals": ["src.intervals"],
+    "analysis": ["src.analysis"],
+    "final": ["src.final"],
+    "report": ["src.report"],
 }
-ALL = ["audit", "features", "baselines", "models", "intervals", "analysis"]
+ALL = ["download", "audit", "features", "baselines", "models", "intervals", "analysis"]
 
 
 def load_config(path="configs/default.yaml"):
@@ -27,14 +28,15 @@ def load_config(path="configs/default.yaml"):
 
 
 def run(target, cfg):
-    mod_name, fn = TARGETS[target]
-    try:
-        mod = importlib.import_module(mod_name)
-    except ModuleNotFoundError as e:
-        if e.name == mod_name:
-            sys.exit(f"[{target}] not implemented yet ({mod_name} missing).")
-        raise
-    getattr(mod, fn)(cfg)
+    for mod_name in TARGETS[target]:
+        try:
+            mod = importlib.import_module(mod_name)
+        except ModuleNotFoundError as e:
+            if e.name == mod_name:
+                sys.exit(f"[{target}] not implemented yet ({mod_name} missing).")
+            raise
+        print(f"[{target}] {mod_name}")
+        mod.main(cfg)
 
 
 def main():

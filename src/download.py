@@ -60,6 +60,10 @@ def openaq_s3(location_id, raw_root="data/raw"):
     print(f"location {location_id}: {len(keys)} files listed, {res.count('ok')} new, {res.count('skip')} existing -> {out_dir}")
 
 
+def main(cfg=None):
+    openaq_s3(8664)
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] != "openaq_s3":
         sys.exit("usage: python -m src.download openaq_s3 <location_id>")

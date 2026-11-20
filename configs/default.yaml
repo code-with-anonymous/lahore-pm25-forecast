@@ -18,6 +18,8 @@ cleaning:
   flatline_min_run_h: 6         # identical consecutive values >= this are flagged
   flatline_invalid_run_h: 24    # ... and >= this are treated as a stuck sensor (invalid)
   month_ok_completeness: 0.80   # month counts as "adequate" at >= 80% hours present
+  invalid_negative: true        # negative concentrations are non-physical -> invalid (D-11)
+  invalid_daily_mean_below: 10  # whole days with mean < this (>=12 h data) = instrument fault -> invalid (D-11)
 
 seasons:                         # month -> season label (Lahore)
   winter: [11, 12, 1, 2]
@@ -26,9 +28,20 @@ seasons:                         # month -> season label (Lahore)
   post_monsoon: [10]
 
 splits:
-  test_fraction: 0.18
-  cv_folds: 4
-  gap_h: 72                     # >= max horizon
+  test_fraction: 0.18           # audit only (default window); replaced by explicit dates below (D-8)
+  test_start: "2024-07-01"      # origins >= this are test; owner confirmed at Gate 1
+  test_end: "2025-02-19"        # last valid obs 2025-02-18 18:00
+  cv_val_starts: ["2020-07-01", "2021-07-01", "2022-07-01", "2023-07-01"]  # expanding window, 1-year val blocks
+  gap_h: 72                     # train origins end >= gap_h before validation start (gap >= max horizon)
+
+features:
+  pm25_lags_h: [0, 1, 2, 3, 6, 12, 24, 48, 72, 168]
+  pm25_roll_mean_h: [6, 24, 72, 168]
+  roll_min_frac: 0.75           # rolling stat is NaN unless >= 75% of window observed
+  era5_vars: [temperature_2m, relative_humidity_2m, dew_point_2m, wind_speed_10m, wind_direction_10m,
+              precipitation, pressure_msl, cloud_cover]   # boundary_layer_height dropped (D-12)
+  era5_lags_h: [3, 6, 24]
+  feature_sets: [A, B, C]       # A = PM2.5 history + calendar; B = A + past weather (ERA5 <= t); C = B + archived forecasts
 
 final:
   frozen: false                 # must be set true (configs frozen) before `run.py final` will evaluate the test set
