@@ -1,0 +1,85 @@
+{
+  "station": "openaq8664_usdp_lahore",
+  "first": "2019-05-23 03:00:00+05:00",
+  "last": "2025-03-04 17:00:00+05:00",
+  "span_years": 5.78,
+  "hours_present": 36517,
+  "completeness_overall": 0.7202,
+  "usable_years_equiv": 4.17,
+  "readings": 44516,
+  "sentinel_minus999": 7879,
+  "stuck_hours_excluded": 120,
+  "hours_present_incl_sentinel_rows": 44516,
+  "test_window_start": "2024-02-18 11:00:00+05:00",
+  "test_window_completeness": 0.7346,
+  "test_window_winter_completeness": 0.828,
+  "dup_timestamps": 0,
+  "dup_exact_rows": 0,
+  "multi_reading_hours": 0,
+  "negative": 228,
+  "zero": 25,
+  "gt_1500": 0,
+  "pm25_quantiles": {
+    "0.01": 5.0,
+    "0.5": 81.0,
+    "0.9": 299.0,
+    "0.99": 554.5
+  },
+  "max": 974.0,
+  "flatline_runs_ge_6h": 4,
+  "flatline_hours": 139,
+  "months_total": 71,
+  "months_ge_80pct": 36,
+  "gap_counts": {
+    "1h": 411,
+    "2-3h": 207,
+    "4-24h": 188,
+    "1-7d": 45,
+    ">7d": 15
+  },
+  "gap_hours": {
+    "1h": 411,
+    "2-3h": 476,
+    "4-24h": 2020,
+    "1-7d": 2951,
+    ">7d": 8328
+  },
+  "longest_gap_h": 2867,
+  "longest_gap_start": "2022-06-06 10:00:00+05:00",
+  "seasons": {
+    "winter": {
+      "n_adequate": 4,
+      "adequate": [
+        "winter 2019-20",
+        "winter 2020-21",
+        "winter 2023-24",
+        "winter 2024-25"
+      ],
+      "all": {
+        "winter 2019-20": 0.995,
+        "winter 2020-21": 0.906,
+        "winter 2021-22": 0.589,
+        "winter 2022-23": 0.305,
+        "winter 2023-24": 0.883,
+        "winter 2024-25": 0.893
+      }
+    },
+    "monsoon": {
+      "n_adequate": 4,
+      "adequate": [
+        "monsoon 2019",
+        "monsoon 2020",
+        "monsoon 2023",
+        "monsoon 2024"
+      ],
+      "all": {
+        "monsoon 2019": 0.969,
+        "monsoon 2020": 0.913,
+        "monsoon 2021": 0.658,
+        "monsoon 2022": 0.0,
+        "monsoon 2023": 0.878,
+        "monsoon 2024": 0.967
+      }
+    }
+  }
+}

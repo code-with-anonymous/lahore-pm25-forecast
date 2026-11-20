@@ -16,6 +16,7 @@ cleaning:
   max_interp_gap_h: 3           # CLAUDE.md rule 4
   implausible_max_ugm3: 1500    # flag (not delete) above this; Lahore smog can exceed 500
   flatline_min_run_h: 6         # identical consecutive values >= this are flagged
+  flatline_invalid_run_h: 24    # ... and >= this are treated as a stuck sensor (invalid)
   month_ok_completeness: 0.80   # month counts as "adequate" at >= 80% hours present
 
 seasons:                         # month -> season label (Lahore)
