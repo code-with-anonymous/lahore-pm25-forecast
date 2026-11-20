@@ -63,10 +63,16 @@ def check_guards(cfg):
         sys.exit(f"REFUSED: test set already evaluated ({LOCK}). It is evaluated exactly once.")
 
 
-def main(cfg):
-    check_guards(cfg)
+def main(cfg, dry_run=False):
+    """dry_run: exercise the code on a pseudo-test window inside the dev period (fold 4 year), writing to
+    experiments/final_dryrun/. Never reads test-period targets; no lock."""
+    if dry_run:
+        cfg = {**cfg, "splits": {**cfg["splits"], "test_start": cfg["splits"]["cv_val_starts"][-1],
+                                 "test_end": cfg["splits"]["test_start"]}}
+    else:
+        check_guards(cfg)
     exp = Path(cfg["paths"]["experiments"])
-    out = exp / "final"
+    out = exp / ("final_dryrun" if dry_run else "final")
     out.mkdir(parents=True, exist_ok=True)
     sel = json.loads((exp / "selected_configs.json").read_text())
     conf = json.loads((exp / "conformal.json").read_text())
@@ -116,7 +122,10 @@ def main(cfg):
     pd.DataFrame(iv_rows).to_csv(out / "test_intervals.csv", index=False)
     preds = pd.concat(all_preds)
     preds.to_parquet(out / "test_predictions.parquet")
-    _plot(preds, conf, Path(cfg["paths"]["figures"]))
+    _plot(preds, conf, out if dry_run else Path(cfg["paths"]["figures"]))
+    if dry_run:
+        print(f"dry run OK: {len(preds)} pseudo-test rows -> {out}")
+        return
     LOCK.write_text(json.dumps({"evaluated_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
                                 "frozen": json.loads(Path("configs/FROZEN.json").read_text())}, indent=2))
     t = pd.DataFrame(rows)
@@ -145,5 +154,7 @@ def _plot(preds, conf, fig):
 if __name__ == "__main__":
     if "--freeze" in sys.argv:
         freeze()
+    elif "--dry-run" in sys.argv:
+        main(yaml_load(), dry_run=True)
     else:
         sys.exit("Use `python run.py final` (or `python -m src.final --freeze` to freeze configs).")

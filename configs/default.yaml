@@ -44,4 +44,4 @@ features:
   feature_sets: [A, B, C]       # A = PM2.5 history + calendar; B = A + past weather (ERA5 <= t); C = B + archived forecasts
 
 final:
-  frozen: false                 # must be set true (configs frozen) before `run.py final` will evaluate the test set
+  frozen: true                  # frozen 2026-11-21 after Stages 3-4; `run.py final` evaluates the test set once

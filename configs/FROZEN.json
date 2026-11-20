@@ -1,0 +1,8 @@
+{
+  "frozen_utc": "2026-11-20T19:24:14+00:00",
+  "sha256": {
+    "configs/default.yaml": "60cb2217966b584b3202c066b9ad85d7e6aae6fe0854111965b94bddcdc8f984",
+    "experiments/selected_configs.json": "1453755bfe7d2d1c379f164e2b1d95dc19f8e992ab20df0e81fad641ab1edb30",
+    "experiments/conformal.json": "5e9aa48f8ed7f7901619f62f5c3c554e90c07f7e069767140f44ea523de8015a"
+  }
+}
