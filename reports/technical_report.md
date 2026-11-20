@@ -131,6 +131,28 @@ underestimates peaks (mean bias −22 to −24 µg/m³ on test).
   not tested). On the test set, the monsoon gain is clear at all horizons (0.22 → 0.25 at 24 h); the winter
   gain is large at 48–72 h (0.16 → 0.22, 0.12 → 0.23) and small at 24 h (0.16 → 0.17).
 
+### 4.2 What the model uses (SHAP, CV folds only)
+
+TreeSHAP values for LightGBM-C, computed with LightGBM's built-in `pred_contrib`, on 3,000 validation rows
+per fold (`src/explain.py`; figures `shap_top15.png`, `shap_group_shares.png`, `shap_dependence_h72.png`).
+
+- **Stability.** Feature rankings agree well across the four folds: Spearman 0.88 / 0.89 / 0.91 at
+  24 / 48 / 72 h (minimum 0.82), Kendall 0.70–0.74, top-10 overlap 68–75%. SHAP ranks also agree with
+  permutation importance on the same rows (Spearman 0.80 / 0.76 / 0.64, top-10 overlap 80–90%).
+- **Top features.** At 24 h, current PM2.5 (`pm_lag0`) dominates, followed by day-of-year and PM2.5 24 h
+  earlier. At 48–72 h, day-of-year (seasonality) leads. The highest-ranked weather input at every horizon is
+  the **forecast mean wind speed over the target day**, followed by forecast temperature and diurnal
+  temperature range.
+- **Dependence (72 h).** The model raises its forecast by 10–30 µg/m³ when forecast wind is below about
+  4 km/h, and lowers it when wind is higher. It also raises forecasts for cold target hours and for a large
+  forecast diurnal temperature range (clear, stable conditions). These patterns fit the usual
+  stagnation and inversion picture of winter smog, but SHAP shows what the model uses, not causes.
+- **Group shares vs ablation.** Past weather receives 15–22% of total |SHAP|, yet removing it barely
+  changes accuracy (§4.1). Correlated inputs share credit: past temperature and humidity carry the same
+  seasonal signal as the calendar and PM2.5 features, so the model can swap one for another. The ablation,
+  not the SHAP share, is the evidence for whether an input adds value. Forecast weather receives 26–31% of
+  the credit, and the ablation confirms it adds value at 48–72 h.
+
 ## 5. Prediction intervals
 
 Raw LightGBM quantile intervals (nominal 80%) under-cover, increasingly with horizon. CV folds 2–4:
@@ -193,6 +215,9 @@ calibration turns badly under-covering quantile intervals into intervals with cl
 coverage, but not uniform coverage across seasons. The models remain poor at the most severe smog
 episodes, underpredicting them by roughly 125–170 µg/m³ on average. That is the main gap any practical use
 would have to close, for example with emission or fire information, which this study did not include.
+
+A demo FastAPI service (`app/main.py`) serves the frozen models for archived origins and reproduces
+the locked hold-out predictions exactly. It is a packaging exercise, not an operational forecast.
 
 These are modest, single-site results from an independent applied study. They are not a new method and
 not an operational forecast.

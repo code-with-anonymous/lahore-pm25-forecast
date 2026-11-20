@@ -36,6 +36,15 @@ OpenAQ location 8664 (US Department of State, StateAir), reference grade per Ope
 about 4.1 valid years after removing −999 codes and instrument faults. Weather from Open-Meteo (CC BY 4.0).
 See `reports/data_audit.md`.
 
+## Explanations
+TreeSHAP on CV folds (stable across folds, Spearman 0.88–0.91): current PM2.5 and seasonality dominate; the
+most-used weather input is forecast mean wind speed over the target day (low wind raises the forecast).
+SHAP shows what the model uses, not causes. See technical report §4.2.
+
+## Serving
+`app/main.py` (FastAPI) serves these exact models for archived origins only (`POST /predict`). It returns the
+period label (in-training vs hold-out) so in-sample predictions are not mistaken for out-of-sample skill.
+
 ## Ethics and limits
 PM2.5 exposure matters for health. Underprediction of extreme days is the most consequential error and is
 reported prominently. No personal data is used.

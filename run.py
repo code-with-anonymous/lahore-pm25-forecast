@@ -17,6 +17,8 @@ TARGETS = {
     "intervals": ["src.intervals"],
     "analysis": ["src.analysis"],
     "final": ["src.final"],
+    "explain": ["src.explain"],
+    "export": ["src.export"],
     "report": ["src.report"],
 }
 ALL = ["download", "audit", "features", "baselines", "models", "intervals", "analysis"]

@@ -1,4 +1,6 @@
 # Python 3.14.8 (CLAUDE.md targets 3.11; 3.14 used because it is what is installed and all deps install cleanly)
+fastapi==0.165.0
+httpx==0.28.1
 lightgbm==4.7.0
 matplotlib==3.11.2
 numpy==2.5.5
@@ -9,3 +11,5 @@ python-dotenv==1.2.4
 PyYAML==6.0.3
 requests==2.34.2
 scikit-learn==1.9.1
+scipy==1.18.1
+uvicorn==0.54.0

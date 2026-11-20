@@ -38,6 +38,20 @@ from that single run.
 
 Run times on a 12-core laptop: download ~2 min, LightGBM grid ~20 min (15 configs x 4 folds x 3 horizons x 3 feature sets), everything else < 3 min.
 
+## Explanations and demo API (optional extras)
+
+```bash
+python run.py explain             # SHAP (LightGBM TreeSHAP) per CV fold + stability check -> reports/figures/shap_*.png
+python run.py export              # refit the frozen models on dev data -> app/artifacts/ (gitignored)
+python -m uvicorn app.main:app --port 8000    # then open http://127.0.0.1:8000/docs
+```
+
+`POST /predict` with `{"origin": "2024-11-12T08:00:00+05:00", "horizon": 48}` returns the LightGBM-C
+forecast, the conformal 80% interval, persistence, the observed value (if any) and whether the origin is in
+the training period or the hold-out test. Only archived origins are served: the monitor stopped in Feb 2025,
+so this is a demo, not a live forecast. Exported models reproduce the locked hold-out predictions exactly
+(checked in `tests/test_api.py`).
+
 ## Layout
 
 ```
@@ -53,7 +67,11 @@ src/models.py     LightGBM (L1) with a small documented grid
 src/intervals.py  quantile LightGBM + split-conformal (CQR) adjustment
 src/analysis.py   errors by season, episodes, worst days, bias over time
 src/final.py      one-shot hold-out evaluation
-tests/            leakage tests (including injected-leak checks) and final-run guard tests
+src/report.py     results tables generated from experiments/
+src/explain.py    SHAP per fold, rank stability, permutation importance, group shares
+src/export.py     frozen models + feature store for the API
+app/main.py       FastAPI demo (/health, /info, /predict)
+tests/            leakage tests (including injected-leak checks), final-run guard tests, API tests
 ```
 
 ## Data and licences

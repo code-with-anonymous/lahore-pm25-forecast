@@ -19,8 +19,11 @@ Report: `reports/technical_report.md`; tables: `reports/results_tables.md`; deci
 - Reported the main limitation openly: models underpredict severe smog episodes.
 - Suggested one-liner: "Independent applied ML study: 24–72 h PM2.5 forecasting for Lahore (Python, LightGBM, scikit-learn) with leakage-tested archived weather forecasts, chronological validation, ablation and conformal prediction intervals."
 
-**Do NOT claim:** novelty or "research", an operational or real-time system, city-wide forecasting, deep learning, accurate severe-episode forecasting, or AQI forecasting.
+**Do NOT claim:** novelty or "research", an operational or real-time system (the API is a demo on archived data), SHAP as causal evidence, city-wide forecasting, deep learning, accurate severe-episode forecasting, or AQI forecasting.
 
-**Not done (optional):** SHAP, FastAPI /predict (would only be a demo on archived data), season-wise conformal, AQI display.
+**Optional extras (done 2026-11-21):** SHAP with fold-stability check (rank Spearman 0.88–0.91 across folds; top weather input = forecast wind speed), and a demo FastAPI `/predict` on archived origins (`python run.py export`, then `python -m uvicorn app.main:app`); 21 tests pass.
+- Extra CV claims: "Explained the model with TreeSHAP and checked explanation stability across folds" and "Packaged the frozen model as a FastAPI service with tests that verify it reproduces the evaluated predictions".
+
+**Not done:** season-wise (Mondrian) conformal, AQI display, deep learning.
 
 **Open items for owner:** read and own every decision in `reports/decisions.md`; optionally convert the report to LaTeX/PDF; push to GitHub (`lahore-pm25-forecast`).
