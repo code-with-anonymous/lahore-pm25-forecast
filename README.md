@@ -1,0 +1,62 @@
+# lahore-pm25-forecast
+
+Independent applied ML study: 24/48/72-hour PM2.5 forecasts for one reference monitor in Lahore
+(US Diplomatic Post, via OpenAQ), with chronological evaluation, persistence/seasonal baselines, ridge
+and LightGBM models, a weather ablation and quantile prediction intervals.
+
+- Technical report: [reports/technical_report.md](reports/technical_report.md)
+- Data audit: [reports/data_audit.md](reports/data_audit.md)
+- Every design decision and its reason: [reports/decisions.md](reports/decisions.md)
+- Model card: [MODEL_CARD.md](MODEL_CARD.md)
+
+This is not novel research and not an operational forecast: the monitor stopped reporting in Feb 2025,
+and PAQI and others already publish Lahore forecasts.
+
+## Reproduce
+
+Requires Python 3.14 (tested on 3.14.8, Windows 11; the code uses no OS-specific features) and internet
+access. No API keys are needed: PM2.5 comes from OpenAQ's public S3 archive and weather from Open-Meteo.
+
+```bash
+python -m venv .venv
+.venv/Scripts/activate            # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python run.py all                 # download -> audit -> features -> baselines -> models -> intervals -> analysis
+python -m pytest -q               # leakage and guard tests
+```
+
+`make <target>` does the same where `make` is installed (each target calls `python run.py <target>`).
+
+The hold-out test set is evaluated once, by `python run.py final`. It refuses to run unless
+`final.frozen: true` is set, `python -m src.final --freeze` has recorded the config hashes, and
+`experiments/final/RUN_LOCK.json` does not exist yet. That lock is committed, so the published numbers come
+from that single run.
+
+Run times on a 12-core laptop: download ~2 min, LightGBM grid ~10 min, everything else < 2 min.
+
+## Layout
+
+```
+src/download.py   OpenAQ S3 archive -> data/raw (write-once)
+src/load.py       standardise to hourly Asia/Karachi, µg/m³, n_raw_readings; −999 = missing
+src/audit.py      duplicates, implausible values, flat-lines, gaps, completeness, seasons
+src/weather.py    Open-Meteo ERA5 (past) + JMA GSM archived forecasts (future, lead >= h + 24 h)
+src/clean.py      invalidate faults, interpolate gaps <= 3 h (features only)
+src/features.py   lags, rolling stats, calendar, weather; direct targets per horizon
+src/splits.py     expanding-window CV (gap 72 h) + fixed hold-out test
+src/baselines.py  persistence, 24 h mean, weekly seasonal-naive, ridge
+src/models.py     LightGBM (L1) with a small documented grid
+src/intervals.py  quantile LightGBM + split-conformal (CQR) adjustment
+src/analysis.py   errors by season, episodes, worst days, bias over time
+src/final.py      one-shot hold-out evaluation
+tests/            leakage tests (including injected-leak checks) and final-run guard tests
+```
+
+## Data and licences
+
+- PM2.5: OpenAQ location 8664 ("US Diplomatic Post: Lahore", source StateAir). Attribution: OpenAQ and the
+  US Department of State. OpenAQ requires attribution and asks users to follow provider terms; the
+  StateAir licence is not stated on OpenAQ (unverified; US-government data is usually public domain).
+- Weather: Open-Meteo (CC BY 4.0), ERA5 reanalysis and JMA GSM forecasts.
+- Raw data is not committed (`data/` is gitignored); `python run.py download` and
+  `python run.py features` re-fetch it.

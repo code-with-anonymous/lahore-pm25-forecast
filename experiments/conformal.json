@@ -1,0 +1,29 @@
+{
+  "h24": {
+    "fset": "C",
+    "params": {
+      "num_leaves": 7,
+      "min_child_samples": 500,
+      "n_estimators": 300
+    },
+    "Q_for_test": 1.5622840856300826
+  },
+  "h48": {
+    "fset": "C",
+    "params": {
+      "num_leaves": 15,
+      "min_child_samples": 200,
+      "n_estimators": 300
+    },
+    "Q_for_test": 6.21005880784336
+  },
+  "h72": {
+    "fset": "C",
+    "params": {
+      "num_leaves": 63,
+      "min_child_samples": 200,
+      "n_estimators": 300
+    },
+    "Q_for_test": 13.094257532345228
+  }
+}

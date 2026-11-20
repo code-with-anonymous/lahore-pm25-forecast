@@ -1,0 +1,74 @@
+{
+  "ridge_A|h24": {
+    "alpha": 1000.0
+  },
+  "ridge_B|h24": {
+    "alpha": 1000.0
+  },
+  "ridge_C|h24": {
+    "alpha": 1000.0
+  },
+  "ridge_A|h48": {
+    "alpha": 10000.0
+  },
+  "ridge_B|h48": {
+    "alpha": 10000.0
+  },
+  "ridge_C|h48": {
+    "alpha": 1000.0
+  },
+  "ridge_A|h72": {
+    "alpha": 10000.0
+  },
+  "ridge_B|h72": {
+    "alpha": 10000.0
+  },
+  "ridge_C|h72": {
+    "alpha": 10000.0
+  },
+  "lgbm_A|h24": {
+    "num_leaves": 7,
+    "min_child_samples": 500,
+    "n_estimators": 300
+  },
+  "lgbm_B|h24": {
+    "num_leaves": 7,
+    "min_child_samples": 200,
+    "n_estimators": 300
+  },
+  "lgbm_C|h24": {
+    "num_leaves": 7,
+    "min_child_samples": 500,
+    "n_estimators": 300
+  },
+  "lgbm_A|h48": {
+    "num_leaves": 7,
+    "min_child_samples": 500,
+    "n_estimators": 300
+  },
+  "lgbm_B|h48": {
+    "num_leaves": 7,
+    "min_child_samples": 500,
+    "n_estimators": 300
+  },
+  "lgbm_C|h48": {
+    "num_leaves": 15,
+    "min_child_samples": 200,
+    "n_estimators": 300
+  },
+  "lgbm_A|h72": {
+    "num_leaves": 15,
+    "min_child_samples": 500,
+    "n_estimators": 300
+  },
+  "lgbm_B|h72": {
+    "num_leaves": 7,
+    "min_child_samples": 500,
+    "n_estimators": 300
+  },
+  "lgbm_C|h72": {
+    "num_leaves": 63,
+    "min_child_samples": 200,
+    "n_estimators": 300
+  }
+}
