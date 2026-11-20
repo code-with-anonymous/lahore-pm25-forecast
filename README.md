@@ -9,6 +9,10 @@ and LightGBM models, a weather ablation and quantile prediction intervals.
 - Every design decision and its reason: [reports/decisions.md](reports/decisions.md)
 - Model card: [MODEL_CARD.md](MODEL_CARD.md)
 
+**Hold-out result (2024-07-01 → 2025-02-18, run once):** LightGBM with archived weather forecasts beats
+persistence by 17% / 23% / 24% MAE at 24 / 48 / 72 h. Weather forecasts help at 48–72 h; past weather adds
+little. Conformal-adjusted 80% intervals cover 78–79%. All models badly underpredict severe smog episodes.
+
 This is not novel research and not an operational forecast: the monitor stopped reporting in Feb 2025,
 and PAQI and others already publish Lahore forecasts.
 

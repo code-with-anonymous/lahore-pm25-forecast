@@ -85,4 +85,114 @@ fold k uses fold k − 1; for the test, fold 4 is used.
 and separately by season of the target time and for high-pollution episodes (target ≥ the 90th percentile
 of that fold's training targets).
 
-<!-- RESULTS SECTIONS ARE FILLED IN FROM experiments/ AFTER STAGES 3-5 -->
+## 4. Results
+
+Full tables, generated from `experiments/` by `python run.py report`: `reports/results_tables.md`
+(T1–T7). Errors are in µg/m³; skill is MAE skill vs persistence.
+
+**Cross-validation (T1, mean ± sd over 4 folds).**
+
+| h | persistence MAE | ridge_A | ridge_C | lgbm_A | lgbm_B | lgbm_C |
+|---|---|---|---|---|---|---|
+| 24 | 58.0 ± 5.6 | 0.111 ± 0.011 | 0.136 ± 0.034 | 0.149 ± 0.044 | 0.180 ± 0.027 | **0.218 ± 0.031** |
+| 48 | 64.1 ± 5.6 | 0.137 ± 0.016 | 0.182 ± 0.028 | 0.161 ± 0.053 | 0.185 ± 0.043 | **0.249 ± 0.044** |
+| 72 | 70.1 ± 6.9 | 0.170 ± 0.032 | 0.208 ± 0.020 | 0.196 ± 0.020 | 0.222 ± 0.026 | **0.289 ± 0.022** |
+
+The 24 h mean and the weekly seasonal-naive baseline do not beat persistence (except the 24 h mean at
+72 h, skill 0.05). In CV, every learned model beats persistence in every fold, and skill grows with
+horizon because persistence degrades faster than the models do.
+
+**Hold-out test (T2, single run, 2024-07-01 → 2025-02-18, ≈5,400 origins per horizon).**
+
+| h | persistence MAE | ridge_A | ridge_C | lgbm_A | lgbm_B | lgbm_C | best RMSE |
+|---|---|---|---|---|---|---|---|
+| 24 | 62.8 | 0.133 | **0.172** | 0.158 | 0.150 | **0.172** | ridge_C 86.1 (persistence 106.0) |
+| 48 | 72.7 | 0.168 | 0.213 | 0.175 | 0.175 | **0.231** | ridge_C 91.9 (persistence 117.2) |
+| 72 | 75.9 | 0.179 | 0.200 | 0.167 | 0.176 | **0.244** | ridge_C 96.0 (persistence 119.7) |
+
+Test skill is in the same range as CV. Errors are larger in absolute terms because the test winter
+(2024-25) was severe: 15% of test hours exceed the development 90th percentile of about 291 µg/m³. LightGBM
+with forecast weather has the lowest MAE at 48 and 72 h. At 24 h it ties with ridge_C. Ridge_C has the
+lowest RMSE at every horizon, because the L1-trained LightGBM predicts the conditional median and
+underestimates peaks (mean bias −22 to −24 µg/m³ on test).
+
+### 4.1 Ablation: does weather help?
+
+- **Forecast weather (C vs B):** yes at 48 and 72 h, consistently. LightGBM test MAE falls from 60.0 to 55.9
+  (48 h) and from 62.5 to 57.4 (72 h). CV gains are similar (6–7 skill points) and larger than the fold-to-fold
+  spread and the tuning sensitivity (< 0.3 µg/m³ between neighbouring configurations). At 24 h the gain is
+  small in CV (+0.04) and absent on the test set for LightGBM (52.9 → 52.0 from A to C).
+- **Past weather (B vs A):** small and inconsistent. +1–2 skill points in CV for ridge and +2–3 for LightGBM, but zero
+  or negative for LightGBM on the test set. Recent PM2.5 already summarises most of what past weather
+  carries.
+- **By season (T3, T7):** in CV, forecast weather adds most in winter (LightGBM skill 0.15 → 0.22 at 24 h,
+  0.18 → 0.31 at 72 h) and pre-monsoon. In October (post-monsoon) it adds nothing in CV (0.21 → 0.18 at
+  72 h), plausibly because crop-residue burning drives October peaks and is not in the inputs (inference,
+  not tested). On the test set, the monsoon gain is clear at all horizons (0.22 → 0.25 at 24 h); the winter
+  gain is large at 48–72 h (0.16 → 0.22, 0.12 → 0.23) and small at 24 h (0.16 → 0.17).
+
+## 5. Prediction intervals
+
+Raw LightGBM quantile intervals (nominal 80%) under-cover, increasingly with horizon. CV folds 2–4:
+75%, 71%, 62% at 24/48/72 h; test: 78%, 74%, 65%. The split-conformal adjustment, calibrated on the
+previous out-of-sample year, restores average coverage: CV 82%, 82%, 82%; test **79%, 79%, 78%**. Mean test
+width is 154, 160 and 149 µg/m³, with a 3–26 µg/m³ widening at test time (T5, T6).
+
+Coverage is only marginal, not per-season. On the test set at 72 h the adjusted interval covers 86% in
+monsoon but 72% in winter (T5). The interval is adaptive (≈ 60–70 µg/m³ wide in monsoon, ≈ 210–240 µg/m³
+in winter), but a single global conformal offset cannot fix seasonal miscalibration. Season-wise
+(Mondrian) conformal calibration would be the obvious next step; it was not attempted.
+
+## 6. Error analysis
+
+- **Seasons.** MAE is 3–4× higher in winter than in the monsoon for every model, e.g. LightGBM-C on test
+  at 24 h: 78 vs 20 µg/m³. Relative skill is similar across seasons (T3), so the absolute error is driven by
+  the level and variability of PM2.5, not by a season-specific failure.
+- **High-pollution episodes** (target ≥ 90th percentile of training targets; CV thresholds 254–281,
+  test threshold ≈ 291 µg/m³). This is the main weakness. All models underpredict episodes heavily. On test
+  at 24 h the bias is −159 (LightGBM-C), −125 (ridge-C) and −73 (persistence) µg/m³. LightGBM is no better
+  than persistence during episodes (skill −0.08 to −0.01 at 24–72 h); ridge-C is slightly better (+0.10 at
+  24 and 48 h, +0.02 at 72 h). Outside episodes, LightGBM-C has skill 0.32–0.39 (T4). The models are useful
+  for typical conditions and not for the extreme days that matter most for health warnings.
+- **Worst days.** In CV, nine of the ten worst 24 h forecast days were December–January smog days with daily means
+  of 430–510 µg/m³, underpredicted by 164–245 µg/m³ (the tenth, 2020-12-08, had large errors in both directions) (`experiments/worst_days.csv`). On test, the
+  November 2024 episode (daily means 500–620 µg/m³) is forecast at ≈ 250–300 µg/m³
+  (`reports/figures/test_timeseries.png`).
+- **Bias over time.** The monthly bias of LightGBM is near zero in summer and strongly negative in severe
+  winters, worst in December 2021 (≈ −100 to −130 µg/m³). That month follows a month with no data
+  (November 2021 0% complete), so the lag features carried no recent history
+  (`reports/figures/monthly_bias.png`).
+
+## 7. Limitations
+
+1. **One monitor.** All results are for a single point in central Lahore and say nothing about other
+   parts of the city.
+2. **Short, gappy record.** About 4.1 valid years, a 10-month outage in 2022, and one test winter and one
+   test monsoon. The test results rest on a single season of each kind; CV adds three or four more
+   seasons but with overlapping training data.
+3. **Historical only.** The monitor stopped in Feb 2025, so the models cannot be validated on, or run for,
+   later periods.
+4. **Sensor type and labelling.** Reference grade per OpenAQ. The instrument model, any provider
+   correction, and whether timestamps mark the start or end of the hour are unverified (at most a 1 h shift).
+5. **Weather inputs.** Grid-cell values (ERA5 about 25 km, JMA GSM coarser) at one point. ERA5 latency
+   means "past weather" stands in for real-time observations. Boundary-layer height, likely important, was
+   unavailable for part of the record and was dropped. No emissions or fire data are used.
+6. **Tuning optimism.** Configurations were chosen on the CV folds, so CV scores for tuned models are
+   slightly optimistic. The hold-out test was run once, after freezing (`experiments/final/RUN_LOCK.json`).
+7. **Target choice.** Hourly PM2.5 at exactly t + h is noisy. Daily-mean targets would give smaller errors
+   but answer a different question.
+
+## 8. Conclusions
+
+On this single reference monitor, simple learned models (ridge regression and LightGBM) beat
+persistence by about 17–24% in MAE at 24–72 h on a held-out monsoon and winter (2024-25), consistent with
+4-fold chronological CV. Archived numerical weather forecasts, used without leakage (issued ≥ 24 h before
+the forecast origin), are the only weather input with a consistent benefit: about 4–6 µg/m³ lower MAE at
+48–72 h, mostly in winter. Past weather adds little once recent PM2.5 is known. Split-conformal
+calibration turns badly under-covering quantile intervals into intervals with close to nominal average
+coverage, but not uniform coverage across seasons. The models remain poor at the most severe smog
+episodes, underpredicting them by roughly 125–170 µg/m³ on average. That is the main gap any practical use
+would have to close, for example with emission or fire information, which this study did not include.
+
+These are modest, single-site results from an independent applied study. They are not a new method and
+not an operational forecast.

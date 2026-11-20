@@ -1,22 +1,26 @@
-# STATUS (Gate 1, 2026-11-20)
+# STATUS (final, 2026-11-21)
 
-**Done:** Stage 0 scaffold; Stage 1 discovery, download (OpenAQ S3), load, audit. Details: reports/data_audit.md.
+**Done:** Stages 0–5. Hold-out test evaluated once (`experiments/final/RUN_LOCK.json`). 15 tests pass.
+Report: `reports/technical_report.md`; tables: `reports/results_tables.md`; decisions: `reports/decisions.md`.
 
-**Verdict: GO, single reference station, with conditions.**
-- Ground truth: OpenAQ 8664 "US Diplomatic Post: Lahore" (reference grade), 31.5601, 74.3359.
-- Span 2019-05-23 → last valid 2025-02-18 (5.8 y). Valid completeness 72.0% = 4.17 usable years.
-- 7,879 readings were −999 missing codes (naive completeness 87.8% was wrong). 0 duplicate timestamps.
-- Adequate (≥80%) winters: 2019-20, 2020-21, 2023-24, 2024-25. Monsoons: 2019, 2020, 2023, 2024.
-- Big outage Mar–Dec 2022 (longest gap 2,867 h); record = two blocks (83.7% and 79.3% complete).
-- Faults: one stuck run (67.0 × 120 h, May 2024, excluded); 20 suspect low days (Feb 2020 mean 8 µg/m³; negative-mean days in 2021 and Jan 2024), still in data.
-- Proposed test window 2024-07-01 → 2025-02-18: 91.9% complete, ~15% of valid hours, includes winter 2024-25 (97.4%).
-- No other reference monitor in Lahore on OpenAQ; State Dept archive site is down (DNS); Zenodo set is model-derived (excluded).
+**Results (hold-out test, MAE skill vs persistence):**
+- LightGBM-C: 0.17 / 0.23 / 0.24 at 24 / 48 / 72 h. Ridge-C: 0.17 / 0.21 / 0.20 (best RMSE at every horizon).
+- Ablation: archived weather forecasts help at 48–72 h (LightGBM MAE −4 to −6 µg/m³), mostly in winter; past weather adds ~nothing.
+- Intervals: raw quantile 78 / 74 / 65% coverage → conformal 79 / 79 / 78% (nominal 80%); winter 72 h only 72%.
+- Main failure: severe episodes (≥ ≈291 µg/m³) underpredicted by 125–170 µg/m³; LightGBM no better than persistence there.
 
-**Limitations to carry into the report:** single point; station stopped Feb 2025 so historical study only (no live forecasting); one test winter; hour-label convention unverified.
+**What you can honestly claim (CV/SOP):**
+- Built an independent applied ML study forecasting hourly PM2.5 at a Lahore reference monitor 24–72 h ahead.
+- Audited the ground-truth data: found 7.9k missing-value codes that would have inflated completeness from 72% to 88%, plus instrument faults.
+- Designed leakage-safe inputs: archived weather forecasts issued ≥ 24 h before each forecast, verified by automated tests that fail on injected leaks.
+- Evaluated chronologically (4-fold expanding-window CV plus a single, locked hold-out run) against persistence and seasonal baselines.
+- Showed that weather forecasts, not past weather, add skill at 48–72 h (about 6–7 skill points in CV).
+- Calibrated prediction intervals with split-conformal adjustment (62–75% → about 80% coverage) and reported where calibration still fails.
+- Reported the main limitation openly: models underpredict severe smog episodes.
+- Suggested one-liner: "Independent applied ML study: 24–72 h PM2.5 forecasting for Lahore (Python, LightGBM, scikit-learn) with leakage-tested archived weather forecasts, chronological validation, ablation and conformal prediction intervals."
 
-**Open questions for owner (answer to unblock Stage 2):**
-1. GO (24/48/72 h, as planned) or NARROW (24/48 h only)?
-2. Accept test window 2024-07-01 → 2025-02-18?
-3. Mark the 20 suspect low days + small negatives (≥ −8) as invalid in Stage 2? (Recommended: yes.)
+**Do NOT claim:** novelty or "research", an operational or real-time system, city-wide forecasting, deep learning, accurate severe-episode forecasting, or AQI forecasting.
 
-**Next (Stage 2):** Open-Meteo historical-forecast vs archive check; features.py; splits.py; test_leakage.py.
+**Not done (optional):** SHAP, FastAPI /predict (would only be a demo on archived data), season-wise conformal, AQI display.
+
+**Open items for owner:** read and own every decision in `reports/decisions.md`; optionally convert the report to LaTeX/PDF; push to GitHub (`lahore-pm25-forecast`).
