@@ -1,0 +1,33 @@
+project: lahore-pm25-forecast
+seed: 42
+timezone: Asia/Karachi          # PKT, UTC+5, no DST
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  figures: reports/figures
+  experiments: experiments
+
+target:
+  variable: pm25                # µg/m³, NOT AQI
+  horizons_h: [24, 48, 72]
+
+cleaning:
+  max_interp_gap_h: 3           # CLAUDE.md rule 4
+  implausible_max_ugm3: 1500    # flag (not delete) above this; Lahore smog can exceed 500
+  flatline_min_run_h: 6         # identical consecutive values >= this are flagged
+  month_ok_completeness: 0.80   # month counts as "adequate" at >= 80% hours present
+
+seasons:                         # month -> season label (Lahore)
+  winter: [11, 12, 1, 2]
+  pre_monsoon: [3, 4, 5, 6]
+  monsoon: [7, 8, 9]
+  post_monsoon: [10]
+
+splits:
+  test_fraction: 0.18
+  cv_folds: 4
+  gap_h: 72                     # >= max horizon
+
+final:
+  frozen: false                 # must be set true (configs frozen) before `run.py final` will evaluate the test set

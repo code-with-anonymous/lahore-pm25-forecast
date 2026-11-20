@@ -1,0 +1,21 @@
+# secrets
+.env
+# data
+data/raw/
+data/interim/
+data/processed/
+# experiment artefacts (CSVs of results are kept; models/binaries are not)
+experiments/**/*.pkl
+experiments/**/*.txt.model
+experiments/**/*.joblib
+experiments/final/.lock
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# os/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
