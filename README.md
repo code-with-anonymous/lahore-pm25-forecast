@@ -36,7 +36,7 @@ The hold-out test set is evaluated once, by `python run.py final`. It refuses to
 `experiments/final/RUN_LOCK.json` does not exist yet. That lock is committed, so the published numbers come
 from that single run.
 
-Run times on a 12-core laptop: download ~2 min, LightGBM grid ~10 min, everything else < 2 min.
+Run times on a 12-core laptop: download ~2 min, LightGBM grid ~20 min (15 configs x 4 folds x 3 horizons x 3 feature sets), everything else < 3 min.
 
 ## Layout
 
