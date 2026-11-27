@@ -2,7 +2,8 @@
 model, never evaluates the test set and never changes experiments/.
 
 Committed (aggregates):  summary, metrics, intervals, shap, series_daily, climatology, test_daily
-Not committed (hourly, close to raw observations; CLAUDE.md rule 9):  obs_hourly, test_hourly
+Not committed (hourly, close to raw observations; CLAUDE.md rule 9):  obs_hourly, obs_hourly_test, test_hourly
+(obs_hourly_test + test_hourly cover only the hold-out window and ship with the public archive build; D-29)
 Usage: python run.py webdata
 """
 import json
@@ -154,3 +155,6 @@ def main(cfg):
 
     # ---- hourly observations ----
     _write("obs_hourly.json", {"t0": obs.index[0].isoformat(), "pm25": _arr(obs)})
+    # archive (static, public) build: only the hold-out window plus 7 days of context before it
+    cut = obs[obs.index >= pd.Timestamp(cfg["splits"]["test_start"], tz=TZ) - pd.Timedelta(days=7)]
+    _write("obs_hourly_test.json", {"t0": cut.index[0].isoformat(), "pm25": _arr(cut)})

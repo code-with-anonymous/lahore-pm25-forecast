@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "build:archive": "tsc -b && vite build --mode archive && node -e \"require('fs').rmSync('dist/data/obs_hourly.json',{force:true})\""
   },
   "dependencies": {
     "lucide-react": "^1.82.0",

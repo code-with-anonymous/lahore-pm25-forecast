@@ -4,6 +4,7 @@ Independent applied ML study: 24/48/72-hour PM2.5 forecasts for one reference mo
 (US Diplomatic Post, via OpenAQ), with chronological evaluation, persistence/seasonal baselines, ridge
 and LightGBM models, a weather ablation and quantile prediction intervals.
 
+- **Live site (archive mode): https://lahore-pm25-forecast.vercel.app**
 - Technical report: [reports/technical_report.md](reports/technical_report.md)
 - Data audit: [reports/data_audit.md](reports/data_audit.md)
 - Every design decision and its reason: [reports/decisions.md](reports/decisions.md)
@@ -69,6 +70,18 @@ For development with hot reload, run the API as above and `cd web && npm run dev
 the API). Aggregated web data is committed; the two hourly files (`obs_hourly.json`, `test_hourly.json`) are not,
 because they are close to raw observations, so run `python run.py webdata` after the pipeline. Without the API the
 Explorer falls back to the archived hold-out predictions, which are identical values from the same frozen models.
+
+### Archive deployment (Vercel)
+
+The public site is a static **archive-mode** build: no Python server; the Forecast Explorer reads the saved
+hold-out test-run predictions (identical to the API's values, checkable with `python -m src.verify DATE HOUR`)
+and only offers test-window dates. It ships the test-period hourly files (Jul 2024 – Feb 2025 plus 7 days before)
+but not the full 2019–2025 hourly record, and neither is committed to git. It is deployed from the local build,
+not from GitHub (automatic Git builds are disconnected):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File web\deploy-archive.ps1
+```
 
 ## Layout
 

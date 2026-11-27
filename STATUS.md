@@ -27,6 +27,8 @@ Report: `reports/technical_report.md`; tables: `reports/results_tables.md`; deci
 **Web frontend (done 2026-11-27):** `web/` (React/TypeScript/Tailwind/Recharts): overview, Forecast Explorer (live API calls with archived fallback), Air Quality, Performance, Explainability, Uncertainty, Methodology. Build: `python run.py webdata`, `cd web && npm ci && npm run build`, then `python -m uvicorn app.main:app` and open http://127.0.0.1:8000. Desktop and 375 px mobile layouts checked; 22 tests pass.
 - Extra claim: "Built a React/TypeScript frontend that presents the study's results and replays archived forecasts through the FastAPI service."
 
+**Live (2026-11-28):** https://lahore-pm25-forecast.vercel.app (static archive mode on Vercel; redeploy with `web\deploy-archive.ps1`).
+
 **Not done:** season-wise (Mondrian) conformal, AQI display, deep learning.
 
 **Open items for owner:** read and own every decision in `reports/decisions.md`; optionally convert the report to LaTeX/PDF; push to GitHub (`lahore-pm25-forecast`).

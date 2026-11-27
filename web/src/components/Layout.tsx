@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { History, Menu, X } from "lucide-react";
 import { Container, cx } from "./ui";
+import { ARCHIVE } from "../lib/config";
 
 export const NAV = [
   { to: "/explorer", label: "Forecast Explorer" },
@@ -39,7 +40,7 @@ export default function Layout() {
       <div className="bg-ink text-[13px] text-white/85">
         <Container className="flex items-center gap-2 py-2">
           <History className="h-4 w-4 shrink-0 text-[#f2b53a]" aria-hidden />
-          <p><span className="font-medium text-white">Historical demonstration.</span> Data and forecasts cover May 2019 – Feb 2025; the Lahore monitor stopped reporting in February 2025. This is not a live forecast.</p>
+          <p><span className="font-medium text-white">Historical demonstration.</span> Data and forecasts cover May 2019 – Feb 2025; the Lahore monitor stopped reporting in February 2025. This is not a live forecast.{ARCHIVE && " All results are read from saved files."}</p>
         </Container>
       </div>
       <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
@@ -103,7 +104,7 @@ function Footer() {
             <li>PM2.5: US Department of State (StateAir), via <a className="underline hover:text-ink" href="https://openaq.org" target="_blank" rel="noreferrer">OpenAQ</a></li>
             <li>Weather: <a className="underline hover:text-ink" href="https://open-meteo.com" target="_blank" rel="noreferrer">Open-Meteo</a> (CC BY 4.0): ERA5 and JMA GSM</li>
             <li><a className="underline hover:text-ink" href="https://github.com/code-with-anonymous/lahore-pm25-forecast" target="_blank" rel="noreferrer">Source code on GitHub</a></li>
-            <li><a className="underline hover:text-ink" href="/docs">API documentation</a></li>
+            {!ARCHIVE && <li><a className="underline hover:text-ink" href="/docs">API documentation</a></li>}
           </ul>
         </div>
       </Container>

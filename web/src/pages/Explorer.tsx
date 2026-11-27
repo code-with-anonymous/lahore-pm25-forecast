@@ -7,18 +7,21 @@ import { CalendarClock, CircleAlert, History, Server, WifiOff } from "lucide-rea
 import { Badge, Callout, Card, ChartCard, DataTable, ErrorState, LegendItem, LegendSwatch, Loading, PageHeader, Section, Segmented, cx } from "../components/ui";
 import { AXIS, ChartTip, GRID } from "../components/chart";
 import { api, ApiError } from "../lib/api";
+import { ARCHIVE } from "../lib/config";
 import { useData } from "../lib/data";
 import { dayToMs, fmtDate, fmtDateTime, fmtMonthTick, isoToMs, MODEL_COLOR, MODEL_LABEL, monthTicks, msToYmd, num, originIso, pktParts, UNIT } from "../lib/format";
 import { HORIZONS, type Horizon, type ObsHourly, type PredictResponse, type TestHourly } from "../lib/types";
 
 const H = 3600_000;
-const PRESETS = [
+const ALL_PRESETS = [
   { label: "Severe smog · Nov 2024", date: "2024-11-12", hour: 8, note: "hold-out test" },
   { label: "Winter · Jan 2025", date: "2025-01-02", hour: 8, note: "hold-out test" },
   { label: "Monsoon · Aug 2024", date: "2024-08-01", hour: 12, note: "hold-out test" },
   { label: "Winter · Dec 2023", date: "2023-12-20", hour: 8, note: "in training data" },
 ];
-const MIN_DATE = "2019-05-30", MAX_DATE = "2025-02-15";
+// Archive mode only has the saved hold-out test run, so it offers test-window dates only.
+const PRESETS = ALL_PRESETS.filter((p) => !ARCHIVE || p.note === "hold-out test");
+const MIN_DATE = ARCHIVE ? "2024-07-01" : "2019-05-30", MAX_DATE = "2025-02-15";
 
 type Source = "api" | "archive";
 interface HorizonResult { h: Horizon; res?: PredictResponse; source?: Source; error?: string }
@@ -72,6 +75,7 @@ export default function Explorer() {
   const [results, setResults] = useState<HorizonResult[] | null>(null);
 
   useEffect(() => {
+    if (ARCHIVE) return;
     const ac = new AbortController();
     api.health(ac.signal).then((r) => setApiUp(r.status === "ok")).catch(() => setApiUp(false));
     return () => ac.abort();
@@ -81,6 +85,14 @@ export default function Explorer() {
     if (th.loading) return;
     const ac = new AbortController();
     setResults(null);
+    if (ARCHIVE) {
+      setResults(HORIZONS.map((h) => {
+        const res = fromArchive(th.data, originMs, h);
+        return res ? { h, res, source: "archive" as const }
+          : { h, error: "No saved forecast for this hour: it is a sensor gap or outside the hold-out test window (1 Jul 2024 – 18 Feb 2025)." };
+      }));
+      return;
+    }
     Promise.all(HORIZONS.map(async (h): Promise<HorizonResult> => {
       try {
         return { h, res: await api.predict(originIso(date, hour), h, ac.signal), source: "api" };
@@ -109,8 +121,11 @@ export default function Explorer() {
   return (
     <>
       <PageHeader eyebrow="Forecast Explorer" title="Replay a forecast from the archive"
-        lead={<>Pick a forecast time between May 2019 and February 2025. The frozen models predict PM2.5 24, 48 and 72 hours later,
-          and you can compare each prediction with what the monitor actually recorded.</>}>
+        lead={ARCHIVE
+          ? <>Pick a forecast time in the hold-out test period (1 Jul 2024 – 18 Feb 2025). You see the predictions the frozen models made
+            in the single official test run for 24, 48 and 72 hours later, next to what the monitor actually recorded.</>
+          : <>Pick a forecast time between May 2019 and February 2025. The frozen models predict PM2.5 24, 48 and 72 hours later,
+            and you can compare each prediction with what the monitor actually recorded.</>}>
         <div className="mt-6 max-w-3xl">
           <Callout kind="warning" title="Historical demonstration, not a live forecast">
             The Lahore monitor stopped reporting on 18 Feb 2025, so forecasts can only be replayed for archived dates. Dates before
@@ -137,7 +152,8 @@ export default function Explorer() {
               </select>
             </div>
             <div className="ml-auto flex items-center gap-2 text-sm">
-              {apiUp === null ? <Badge>Checking API…</Badge> : apiUp
+              {ARCHIVE ? <Badge tone="sky"><History className="h-3.5 w-3.5" aria-hidden />Archive mode: saved test-run results</Badge>
+                : apiUp === null ? <Badge>Checking API…</Badge> : apiUp
                 ? <Badge tone="leaf"><Server className="h-3.5 w-3.5" aria-hidden />Forecasting API connected</Badge>
                 : <Badge tone="amber"><WifiOff className="h-3.5 w-3.5" aria-hidden />API offline: archived test results only</Badge>}
             </div>
@@ -172,7 +188,12 @@ export default function Explorer() {
           {!results ? HORIZONS.map((h) => <Card key={h} className="p-6"><Loading label={`Forecasting +${h} h…`} className="min-h-48" /></Card>)
             : results.map((r) => <ForecastCard key={r.h} r={r} />)}
         </div>
-        {results?.some((r) => r.source === "archive") && (
+        {ARCHIVE && (
+          <p className="mt-3 flex items-center gap-2 text-sm text-ink-3"><History className="h-4 w-4" aria-hidden />
+            Archive edition: no server runs here. Forecasts are read from the saved hold-out test run of the frozen models (the same values the
+            API returns; checked with src/verify.py).</p>
+        )}
+        {!ARCHIVE && results?.some((r) => r.source === "archive") && (
           <p className="mt-3 flex items-center gap-2 text-sm text-ink-3"><History className="h-4 w-4" aria-hidden />
             API unreachable: showing the archived hold-out predictions of the same frozen models (identical values).</p>
         )}
@@ -238,7 +259,7 @@ function ForecastCard({ r }: { r: HorizonResult }) {
       </dl>
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line-2 pt-3">
         {y != null && (inside ? <Badge tone="leaf">Observed inside the 80% range</Badge> : <Badge tone="amber">Observed outside the range</Badge>)}
-        <Badge>{r.source === "api" ? "Source: API" : "Source: archived results"}</Badge>
+        <Badge>{r.source === "api" ? "Source: API" : "Source: saved test run"}</Badge>
       </div>
     </Card>
   );

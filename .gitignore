@@ -29,4 +29,7 @@ web/dist/
 # hourly-level web data: close to raw observations (CLAUDE.md rule 9); regenerate with `python run.py webdata`
 web/public/data/obs_hourly.json
 web/public/data/test_hourly.json
+web/public/data/obs_hourly_test.json
+web/.vercel/
+web/deploy/
 web/*.tsbuildinfo

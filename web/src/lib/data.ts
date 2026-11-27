@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ARCHIVE } from "./config";
 import type { Climatology, Intervals, Metrics, ObsHourly, SeriesDaily, Shap, Summary, TestDaily, TestHourly } from "./types";
 
 // Static results exported from the repository by `python run.py webdata`.
@@ -14,7 +15,8 @@ const cache = new Map<DataName, Promise<unknown>>();
 
 export function loadData<K extends DataName>(name: K): Promise<DataFiles[K]> {
   if (!cache.has(name)) {
-    const p = fetch(`/data/${name}.json`).then((r) => {
+    const file = ARCHIVE && name === "obs_hourly" ? "obs_hourly_test" : name;
+    const p = fetch(`/data/${file}.json`).then((r) => {
       if (!r.ok) throw new Error(`${name}.json not found (HTTP ${r.status})`);
       return r.json();
     });
