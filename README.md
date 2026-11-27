@@ -52,6 +52,24 @@ the training period or the hold-out test. Only archived origins are served: the 
 so this is a demo, not a live forecast. Exported models reproduce the locked hold-out predictions exactly
 (checked in `tests/test_api.py`).
 
+## Web frontend
+
+A React + TypeScript site (`web/`) presents the study: an overview, a Forecast Explorer that replays archived
+forecasts through the API, air-quality insights, model performance, explainability, uncertainty and methodology.
+It is a **historical demonstration**; the monitor stopped in Feb 2025, so nothing is live.
+
+```bash
+python run.py webdata             # export results to web/public/data (read-only; never touches experiments/)
+python run.py export              # models for the API (once)
+cd web && npm ci && npm run build && cd ..
+python -m uvicorn app.main:app --port 8000     # site at http://127.0.0.1:8000, API docs at /docs
+```
+
+For development with hot reload, run the API as above and `cd web && npm run dev` (http://localhost:5173 proxies
+the API). Aggregated web data is committed; the two hourly files (`obs_hourly.json`, `test_hourly.json`) are not,
+because they are close to raw observations, so run `python run.py webdata` after the pipeline. Without the API the
+Explorer falls back to the archived hold-out predictions, which are identical values from the same frozen models.
+
 ## Layout
 
 ```
@@ -70,7 +88,9 @@ src/final.py      one-shot hold-out evaluation
 src/report.py     results tables generated from experiments/
 src/explain.py    SHAP per fold, rank stability, permutation importance, group shares
 src/export.py     frozen models + feature store for the API
-app/main.py       FastAPI demo (/health, /info, /predict)
+src/webdata.py    results -> JSON for the website (read-only)
+app/main.py       FastAPI demo (/health, /info, /predict) + serves web/dist at /
+web/              React/TypeScript/Tailwind/Recharts frontend
 tests/            leakage tests (including injected-leak checks), final-run guard tests, API tests
 ```
 

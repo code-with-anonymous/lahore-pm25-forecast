@@ -19,6 +19,7 @@ TARGETS = {
     "final": ["src.final"],
     "explain": ["src.explain"],
     "export": ["src.export"],
+    "webdata": ["src.webdata"],
     "report": ["src.report"],
 }
 ALL = ["download", "audit", "features", "baselines", "models", "intervals", "analysis"]

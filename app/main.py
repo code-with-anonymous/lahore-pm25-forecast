@@ -2,6 +2,7 @@
 
 Run:  python run.py export   (once, builds app/artifacts)
       uvicorn app.main:app --port 8000      then open http://127.0.0.1:8000/docs
+If the web frontend has been built (web/dist), it is served at / as well.
 """
 import json
 from datetime import datetime
@@ -12,6 +13,7 @@ from typing import Literal
 import lightgbm as lgb
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 ART = Path(__file__).parent / "artifacts"
@@ -113,3 +115,16 @@ def predict(req: PredictRequest):
         persistence=round(float(row["A__pm_lag0"].iloc[0]), 1),
         observed_at_target=None if pd.isna(y) else round(float(y), 1),
         period=period, caveats=CAVEATS)
+
+
+# ---- Web frontend (optional): serve web/dist at "/" with client-side routing fallback. ----
+# Registered last, so /health, /info, /predict, /docs and /openapi.json keep priority.
+WEB = (Path(__file__).parent.parent / "web" / "dist").resolve()
+if (WEB / "index.html").exists():
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def frontend(full_path: str):
+        f = (WEB / full_path).resolve()
+        if full_path and f.is_file() and f.is_relative_to(WEB):  # static asset, no path traversal
+            return FileResponse(f)
+        return FileResponse(WEB / "index.html")

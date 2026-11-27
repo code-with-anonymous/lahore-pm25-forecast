@@ -53,3 +53,18 @@ def test_naive_origin_is_read_as_pakistan_time():
     a = client.post("/predict", json={"origin": "2025-01-10T08:00:00", "horizon": 24}).json()
     b = client.post("/predict", json={"origin": "2025-01-10T03:00:00Z", "horizon": 24}).json()
     assert a["origin"] == b["origin"] == "2025-01-10T08:00:00+05:00"
+
+
+WEB = Path("web/dist/index.html")
+
+
+@pytest.mark.skipif(not WEB.exists(), reason="frontend not built (cd web && npm run build)")
+def test_frontend_is_served_without_shadowing_the_api():
+    for path in ("/", "/explorer", "/methodology"):
+        r = client.get(path)
+        assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    assert client.get("/health").json()["status"] == "ok"          # API routes keep priority
+    assert client.get("/openapi.json").json()["info"]["title"]
+    assert client.get("/data/summary.json").json()["station"]["openaq_location_id"] == 8664
+    r = client.get("/..%2F..%2Fapp%2Fmain.py")                       # no path traversal: falls back to index.html
+    assert "text/html" in r.headers["content-type"] and "FastAPI" not in r.text

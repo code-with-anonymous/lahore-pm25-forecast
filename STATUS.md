@@ -24,6 +24,9 @@ Report: `reports/technical_report.md`; tables: `reports/results_tables.md`; deci
 **Optional extras (done 2026-11-21):** SHAP with fold-stability check (rank Spearman 0.88–0.91 across folds; top weather input = forecast wind speed), and a demo FastAPI `/predict` on archived origins (`python run.py export`, then `python -m uvicorn app.main:app`); 21 tests pass.
 - Extra CV claims: "Explained the model with TreeSHAP and checked explanation stability across folds" and "Packaged the frozen model as a FastAPI service with tests that verify it reproduces the evaluated predictions".
 
+**Web frontend (done 2026-11-27):** `web/` (React/TypeScript/Tailwind/Recharts): overview, Forecast Explorer (live API calls with archived fallback), Air Quality, Performance, Explainability, Uncertainty, Methodology. Build: `python run.py webdata`, `cd web && npm ci && npm run build`, then `python -m uvicorn app.main:app` and open http://127.0.0.1:8000. Desktop and 375 px mobile layouts checked; 22 tests pass.
+- Extra claim: "Built a React/TypeScript frontend that presents the study's results and replays archived forecasts through the FastAPI service."
+
 **Not done:** season-wise (Mondrian) conformal, AQI display, deep learning.
 
 **Open items for owner:** read and own every decision in `reports/decisions.md`; optionally convert the report to LaTeX/PDF; push to GitHub (`lahore-pm25-forecast`).
